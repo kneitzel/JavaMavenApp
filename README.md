@@ -10,7 +10,7 @@ This project includes:
 - Creation of a self-contained app image (jpackage)
 - Creation of native binary (GraalVM)
 
-Verified on macOS (Apple Silicon) with OpenJDK 25.0.5 and the Maven wrapper.
+Verified on macOS (Apple Silicon) with OpenJDK 25.0.5.1 and the Maven wrapper.
 
 ## Requirements
 
