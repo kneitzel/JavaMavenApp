@@ -1,5 +1,6 @@
 package de.kneitzel;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,19 +19,13 @@ public class Greeting {
     public static final String DEFAULT_NAME = "Welt";
 
     /**
-     * The name to greet. Never {@code null}.
+     * The name used when formatting this greeting.
+     *
+     * @return the name to greet, always non-null
      */
+    @Getter
     @NotNull
     private final String name;
-
-    /**
-     * Returns the name that will be greeted.
-     *
-     * @return the name to greet; never {@code null}.
-     */
-    public @NotNull String getName() {
-        return name;
-    }
 
     /**
      * Creates a new {@code Greeting} instance that greets the default name ({@link #DEFAULT_NAME}).
