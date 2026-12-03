@@ -12,17 +12,11 @@ Install JDK 25, set `JAVA_HOME` to that JDK, and check it with `./mvnw -v`. The 
 To clean up the project, call
 ```./mvnw clean```
 
-### build the application (Without building the application image)
+### Build the application image
 
-To build the application, maven / the maven wrapper can be used. Simply do a
-```./mvnw package```
-to build the application.
-(simply call mvnw instead of ./mvnw on windows!)
-
-### Build the application Image (jpackage)
-
-To build the image with jpackage, the profile image must be used:
-```./mvnw -Dimage install```
+Run `./mvnw package` with JDK 25 on the target platform. The runnable app
+image with its bundled Java runtime is under `target/app/`. Use
+`./mvnw package -Djpackage.skip=true` to skip image creation.
 
 ### Build the native Image (GraalVM)
 
