@@ -18,16 +18,11 @@ Um das Projekt zu bereinigen, kannst Du
 ```./mvnw clean```
 aufrufen.
 
-### Übersetzen der Anwendung (Ohne ein Image zur Weitergabe zu bauen)
+### Anwendungsimage bauen
 
-Um die Anwendung zu übersetzen kannst Du aufrufen:
-```./mvnw package```
-
-### Bau des Application Images zur Weitergabe (JPackage)
-
-Um das Image mit JPackage zu bauen, rufst du einfach Maven mit dem Profil Image und dem
-Ziel install auf:
-```./mvnw -Dimage install```
+Führe auf der Zielplattform mit JDK 25 `./mvnw package` aus. Die startfähige
+Anwendung mit eigener Java-Laufzeit liegt unter `target/app/`. Mit
+`./mvnw package -Djpackage.skip=true` überspringst du die Image-Erstellung.
 
 ### Bau des native Images zur Weitergabe (GraalVM)
 
