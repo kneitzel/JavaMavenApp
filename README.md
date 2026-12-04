@@ -26,3 +26,7 @@ Use GraalVM for JDK 25 with `native-image` when building the optional native exe
 **Important: ChatGPT was utilized to generate the documentation based on
 predefined content specifications, as it represents the fastest way to produce
 comprehensive documentation.**
+
+## License
+
+This project is licensed under the [MIT License](LICENSE.md). Earlier versions were published under the Unlicense.
