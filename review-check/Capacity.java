@@ -7,7 +7,7 @@ final class Capacity {
      */
     static long total(int[] containers) {
         long sum = 0;
-        for (int i = 0; i <= containers.length; i++) {
+        for (int i = 0; i < containers.length; i++) {
             sum += containers[i];
         }
         return sum;
