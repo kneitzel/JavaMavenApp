@@ -18,6 +18,13 @@ Install JDK 25 and point `JAVA_HOME` at it. Run `./mvnw -v` to confirm Maven is 
 
 Use GraalVM for JDK 25 with `native-image` when building the optional native executable.
 
+## Contributing
+
+See [pull request reviews and finding resolution](.github/codex/README.md).
+When creating a repository from this template, configure the GitHub environment,
+API key and Actions policy separately. Verify a review on the latest commit
+before requiring **Sol Code Review** and resolved conversations on the default branch.
+
 ## Documentation
 
 - **[Documentation in English](documentation/en/_Index.md)**
