@@ -20,6 +20,8 @@ Use GraalVM for JDK 25 with `native-image` when building the optional native exe
 
 ## Documentation
 
+- [Pull request review and resolving findings](.github/codex/README.md)
+
 - **[Documentation in English](documentation/en/_Index.md)**
 - **[Dokumentation in Deutsch](documentation/de/_Index.md)**
 
