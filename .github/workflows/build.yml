@@ -36,10 +36,6 @@ jobs:
           - runner: windows-2025
             platform: windows-x64
     steps:
-      - name: Exercise the Linux failure path in this temporary PR
-        if: runner.os == 'Linux'
-        run: exit 1
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: ${{ github.event_name == 'push' && github.ref_type == 'tag' && '0' || '1' }}
@@ -198,3 +194,4 @@ jobs:
           set -euo pipefail
           echo "build = $RESULT_1"
           test "$RESULT_1" = success
+# Disposable verification of superseded runs.
