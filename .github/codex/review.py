@@ -39,17 +39,18 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def api(path, body=None):
+def api(path, body=None, *, resolver=False):
     data = None if body is None else json.dumps(body).encode()
+    token = (os.environ.get("SOL_RESOLVE_TOKEN") if resolver else None) or os.environ["GH_TOKEN"]
     request = urllib.request.Request("https://api.github.com" + path, data=data, headers={
-        "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+        "Authorization": "Bearer " + token,
         "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(request, timeout=40) as response:
         return json.load(response)
 
 
-def graphql(query, **variables):
-    result = api("/graphql", {"query": query, "variables": variables})
+def graphql(query, *, resolver=False, **variables):
+    result = api("/graphql", {"query": query, "variables": variables}, resolver=resolver)
     require(not result.get("errors"), "GitHub GraphQL request failed")
     return result["data"]
 
@@ -73,7 +74,7 @@ def threads():
               reviewThreads(first:50, after:$cursor) {
                 pageInfo { endCursor hasNextPage }
                 nodes { id path isResolved isOutdated comments(first:1) {
-                  nodes { author { login } body originalCommit { oid } }
+                  nodes { author { login } body url originalCommit { oid } }
                 } }
               }
             } }
@@ -88,7 +89,8 @@ def threads():
                 continue
             result[thread["id"]] = dict(path=thread["path"], key=key, message=body.strip()[:1200],
                                         resolved=thread["isResolved"], outdated=thread["isOutdated"],
-                                        commit=(comment["originalCommit"] or {}).get("oid"))
+                                        commit=(comment["originalCommit"] or {}).get("oid"),
+                                        url=comment.get("url"))
         if not page["pageInfo"]["hasNextPage"]:
             return result
         cursor = page["pageInfo"]["endCursor"]
@@ -235,18 +237,39 @@ def publish():
     files = changes(current())
     previous = threads()
     notes = comments(report, previous, files)
-    current()
-    api(PULL + "/reviews", dict(commit_id=HEAD, event="COMMENT", comments=notes,
-        body=f"[Sol review]({RUN}) · `{MODEL}` · `{HEAD}`\n\n"
-             f"Reviewed the text diff. {len(notes)} new finding(s). Binary contents excluded."))
+    manual = []
+    resolved = 0
     for thread_id in set(report["fixed"]):
         old = previous.get(thread_id)
         if not old or old["resolved"] or not old["outdated"] or old["commit"] in (None, HEAD):
             continue
         current()
-        graphql("""mutation($id:ID!) {
-          resolveReviewThread(input:{threadId:$id}) { thread { isResolved } }
-        }""", id=thread_id)
+        try:
+            candidate = graphql("""query($id:ID!) {
+              node(id:$id) { ... on PullRequestReviewThread {
+                viewerCanResolve isResolved isOutdated
+              } }
+            }""", resolver=True, id=thread_id)["node"]
+            if candidate and candidate["isResolved"]:
+                continue
+            if candidate and candidate["isOutdated"] and candidate["viewerCanResolve"]:
+                current()
+                result = graphql("""mutation($id:ID!) {
+                  resolveReviewThread(input:{threadId:$id}) { thread { isResolved } }
+                }""", resolver=True, id=thread_id)
+                if result["resolveReviewThread"]["thread"]["isResolved"]:
+                    resolved += 1
+                    continue
+        except (ValueError, OSError, KeyError, TypeError):
+            print("::warning::Thread could not be resolved. Confirm it manually.")
+        manual.append(old["url"])
+    body = (f"[Sol review]({RUN}) · `{MODEL}` · `{HEAD}`\n\n"
+            f"Reviewed the text diff. {len(notes)} new finding(s), {resolved} resolved. Binary contents excluded.")
+    if manual:
+        body += "\n\nThese fixes look complete. Please confirm and resolve manually:\n"
+        body += "\n".join(f"- {url}" for url in manual)
+    current()
+    api(PULL + "/reviews", dict(commit_id=HEAD, event="COMMENT", comments=notes, body=body))
     current()
 
 
