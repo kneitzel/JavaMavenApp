@@ -245,7 +245,10 @@ def publish():
             f"Reviewed the text diff. {len(notes)} new finding(s). Binary contents excluded.")
     if candidates:
         body += "\n\nPossible fixes. Please verify and resolve any remaining open discussions:\n"
-        body += "\n".join(f"- {old['url']}" for old in candidates.values())
+        links = [old["url"] for old in candidates.values()]
+        body += "\n".join(f"- {url}" for url in links[:50])
+        if len(links) > 50:
+            body += f"\nPlus {len(links) - 50} other possible fixes. See Files changed."
     current()
     api(PULL + "/reviews", dict(commit_id=HEAD, event="COMMENT", comments=notes, body=body))
     if os.environ.get("SOL_RESOLVE_TOKEN"):
