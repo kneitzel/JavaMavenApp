@@ -194,4 +194,4 @@ jobs:
           set -euo pipefail
           echo "build = $RESULT_1"
           test "$RESULT_1" = success
-# Disposable verification of superseded runs.
+# Disposable check of the final successful revision.
