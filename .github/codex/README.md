@@ -16,8 +16,8 @@ threads it created when the new code demonstrates a fix and GitHub grants
 permission. Only the isolated resolution job has contents write access in
 this workflow. It runs trusted default-branch code with a short-lived GitHub
 Actions token and receives no environment secrets. Check the linked threads
-after each review and resolve any remaining
-discussions manually. A finding alone does not request changes. Builds,
+after each review. Threads with replies stay open for manual resolution.
+A finding alone does not request changes. Builds,
 human reviews and rights checks remain independent.
 
 Maintainers restrict the **codex-review** environment to the default branch and
