@@ -21,7 +21,9 @@ Use GraalVM for JDK 25 with `native-image` when building the optional native exe
 ## Contributing
 
 See [pull request reviews and finding resolution](.github/codex/README.md).
-Templates include the workflow. Set up the environment, key and required checks separately in each new repository.
+When creating a repository from this template, configure the GitHub environment,
+API key and Actions policy separately. Verify a review on the latest commit
+before requiring **Sol Code Review** and resolved conversations on the default branch.
 
 ## Documentation
 
