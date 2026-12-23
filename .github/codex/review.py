@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -45,7 +46,7 @@ def api(path, body=None, *, resolver=False):
     request = urllib.request.Request("https://api.github.com" + path, data=data, headers={
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(request, timeout=40) as response:
+    with urllib.request.urlopen(request, timeout=8 if resolver else 40) as response:
         return json.load(response)
 
 
@@ -237,13 +238,27 @@ def publish():
     files = changes(current())
     previous = threads()
     notes = comments(report, previous, files)
-    manual = []
-    resolved = 0
-    for thread_id in set(report["fixed"]):
-        old = previous.get(thread_id)
-        if not old or old["resolved"] or not old["outdated"] or old["commit"] in (None, HEAD):
-            continue
-        current()
+    candidates = {key: old for key, old in previous.items()
+                  if key in report["fixed"] and not old["resolved"] and old["outdated"]
+                  and old["commit"] not in (None, HEAD)}
+    body = (f"[Sol review]({RUN}) · `{MODEL}` · `{HEAD}`\n\n"
+            f"Reviewed the text diff. {len(notes)} new finding(s). Binary contents excluded.")
+    if candidates:
+        body += "\n\nPossible fixes. Please verify and resolve any remaining open discussions:\n"
+        body += "\n".join(f"- {old['url']}" for old in candidates.values())
+    current()
+    api(PULL + "/reviews", dict(commit_id=HEAD, event="COMMENT", comments=notes, body=body))
+    if os.environ.get("SOL_RESOLVE_TOKEN"):
+        resolve(candidates)
+    current()
+
+
+def resolve(candidates):
+    """Try eligible fixes after publication. The review already links every candidate."""
+    deadline = time.monotonic() + 45
+    for thread_id in candidates:
+        if time.monotonic() >= deadline:
+            break
         try:
             candidate = graphql("""query($id:ID!) {
               node(id:$id) { ... on PullRequestReviewThread {
@@ -258,19 +273,10 @@ def publish():
                   resolveReviewThread(input:{threadId:$id}) { thread { isResolved } }
                 }""", resolver=True, id=thread_id)
                 if result["resolveReviewThread"]["thread"]["isResolved"]:
-                    resolved += 1
-                    continue
+                    print("Resolved one outdated review thread")
         except (ValueError, OSError, KeyError, TypeError):
             print("::warning::Thread could not be resolved. Confirm it manually.")
-        manual.append(old["url"])
-    body = (f"[Sol review]({RUN}) · `{MODEL}` · `{HEAD}`\n\n"
-            f"Reviewed the text diff. {len(notes)} new finding(s), {resolved} resolved. Binary contents excluded.")
-    if manual:
-        body += "\n\nThese fixes look complete. Please confirm and resolve manually:\n"
-        body += "\n".join(f"- {url}" for url in manual)
-    current()
-    api(PULL + "/reviews", dict(commit_id=HEAD, event="COMMENT", comments=notes, body=body))
-    current()
+            break
 
 
 def status(state):
