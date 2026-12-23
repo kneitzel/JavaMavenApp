@@ -41,7 +41,7 @@ def require(condition, reason):
 
 def api(path, body=None, *, resolver=False):
     data = None if body is None else json.dumps(body).encode()
-    token = (os.environ.get("SOL_RESOLVE_TOKEN") if resolver else None) or os.environ["GH_TOKEN"]
+    token = os.environ["GH_TOKEN"]
     request = urllib.request.Request("https://api.github.com" + path, data=data, headers={
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
